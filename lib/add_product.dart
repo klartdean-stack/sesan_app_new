@@ -1438,6 +1438,42 @@ class _AddProductPageState extends State<AddProductPage> {
     }
   }
 
+  String _stockUnitLabel(String unit) {
+    const labels = <String, String>{
+      'ដុំ': 'Pieces',
+      'គ្រឿង': 'Units',
+      'ដើម': 'Stems',
+      'គ្រាប់': 'Pieces / seeds',
+      'គីឡូក្រាម': 'Kilograms',
+      'លីត្រ': 'Liters',
+      'កញ្ចប់': 'Packs',
+      'បាវ': 'Sacks',
+      'កេស': 'Boxes',
+      'ឡូ': 'Dozens',
+      'ឈុត': 'Sets',
+      'បាច់': 'Bunches',
+      'ក្បាល': 'Head',
+      'កូន': 'Young animals',
+      'គូ': 'Pairs',
+      'ហ្វូង': 'Herds',
+      'តោន': 'Tonnes',
+      'ខាំ': '100 g',
+      'ស្រះ': 'Ponds',
+      'អាង': 'Tanks',
+      'ដប': 'Bottles',
+      'ប៊ីដុង': 'Canisters',
+      'កាន': 'Jerry cans',
+      'ម៉ាស៊ីន': 'Machines',
+      'ទូកុងតឺន័រ': 'Containers',
+      'ម៉ែត្រ': 'Meters',
+      'លើក': 'Sessions',
+      'ថ្ងៃ': 'Days',
+      'ម៉ោង': 'Hours',
+      'គម្រោង': 'Projects',
+    };
+    return _t(unit, labels[unit] ?? unit);
+  }
+
   Widget _buildStockUnitField() {
     final units = _stockUnitsForCategory();
     return TextField(
@@ -1455,7 +1491,7 @@ class _AddProductPageState extends State<AddProductPage> {
                 (unit) => PopupMenuItem<String>(
                   value: unit,
                   child: Text(
-                    unit,
+                    _stockUnitLabel(unit),
                     style: const TextStyle(fontFamily: 'Siemreap'),
                   ),
                 ),
