@@ -553,7 +553,7 @@ class _AddProductPageState extends State<AddProductPage> {
                         Navigator.pop(dialogContext);
                       }
                     },
-                    child: const Text('បិទ'),
+                    child: Text(_t('បិទ', 'Close')),
                   ),
                 ],
               );
@@ -623,7 +623,7 @@ class _AddProductPageState extends State<AddProductPage> {
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('យើងកាត់យកត្រឹម ១០ សន្លឹកដំបូងជូនមេ!')),
+          SnackBar(content: Text(_t('យើងកាត់យកត្រឹម ១០ សន្លឹកដំបូងជូនមេ!', 'Only the first 10 images will be used.'))),
         );
       } else {
         setState(() {
@@ -645,7 +645,7 @@ class _AddProductPageState extends State<AddProductPage> {
       final info = await VideoCompress.getMediaInfo(video.path);
       if (info.duration != null && info.duration! > 61000) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('វីដេអូមិនអាចលើសពី ៦០ វិនាទីឡើយ!')),
+          SnackBar(content: Text(_t('វីដេអូមិនអាចលើសពី ៦០ វិនាទីឡើយ!', 'Videos cannot exceed 60 seconds!'))),
         );
         return;
       }
