@@ -13,7 +13,7 @@ import 'package:my_app/location_picker.dart';
 import 'localized_text.dart';
 
 class ThousandsSeparatorInputFormatter extends TextInputFormatter {
-  final NumberFormat _formatter = NumberFormat('#,###');
+  final NumberFormat _formatter = NumberFormat('#,##0', 'en_US');
 
   @override
   TextEditingValue formatEditUpdate(
@@ -56,7 +56,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
   @override void initState() {
     super.initState(); CambodiaLocationService.load(); _checkOwnership();
     final d=widget.productData; var price=d['price']?.toString()??'';
-    try { if(price.isNotEmpty) price=NumberFormat('#,###').format(int.parse(price.replaceAll(',',''))); } catch (_) {}
+    try { if(price.isNotEmpty) price=NumberFormat('#,##0', 'en_US').format(int.parse(price.replaceAll(',',''))); } catch (_) {}
     _priceController=TextEditingController(text:price);
     _stockQuantityController=TextEditingController(text:d['stock_quantity']?.toString()??'');
     _stockUnitController=TextEditingController(text:d['stock_unit']?.toString()??'');
