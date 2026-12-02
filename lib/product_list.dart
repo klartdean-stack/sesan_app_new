@@ -1525,7 +1525,7 @@ class _ProductGridViewState extends State<ProductGridView>
                   padding: const EdgeInsets.only(right: 6),
                   child: FilterChip(
                     label: Text(
-                      sub,
+                      localizedCategoryLabel(context, sub),
                       style: TextStyle(
                         fontFamily: 'Siemreap',
                         fontSize: 11,
@@ -1567,7 +1567,7 @@ class _ProductGridViewState extends State<ProductGridView>
                     padding: const EdgeInsets.only(right: 6),
                     child: FilterChip(
                       label: Text(
-                        subSub,
+                        localizedCategoryLabel(context, subSub),
                         style: TextStyle(
                           fontFamily: 'Siemreap',
                           fontSize: 11,
@@ -1614,7 +1614,7 @@ class _ProductGridViewState extends State<ProductGridView>
               padding: const EdgeInsets.only(right: 8),
               child: FilterChip(
                 label: Text(
-                  sub,
+                  localizedCategoryLabel(context, sub),
                   style: TextStyle(
                     fontFamily: 'Siemreap',
                     fontSize: 12,
