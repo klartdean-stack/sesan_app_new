@@ -97,9 +97,40 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (id.isEmpty) return;
     final ref = FirebaseFirestore.instance.collection('products').doc(id);
     _productViewsStream = ref.snapshots();
-    ref.update({'view_count': FieldValue.increment(1)}).catchError((Object error) {
+    unawaited(_recordProductView(id, ref));
+  }
+
+  // Local cooldown reduces repeat views without changing Firestore rules.
+  static final Set<String> _viewsInFlight = <String>{};
+  static const Duration _viewCooldown = Duration(minutes: 30);
+
+  Future<void> _recordProductView(
+    String id,
+    DocumentReference<Map<String, dynamic>> ref,
+  ) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final viewer = uid ?? 'guest';
+    final key = 'product_view_v1:$viewer:$id';
+    if (!_viewsInFlight.add(key)) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final previous = prefs.getInt(key);
+      if (previous != null && now >= previous &&
+          now - previous < _viewCooldown.inMilliseconds) return;
+
+      // Read the current owner rather than relying on a cached product card.
+      final snapshot = await ref.get();
+      if (!snapshot.exists) return;
+      final sellerId = snapshot.data()?['seller_id']?.toString();
+      if (uid != null && uid == sellerId) return;
+      await ref.update({'view_count': FieldValue.increment(1)});
+      await prefs.setInt(key, now);
+    } catch (error) {
       debugPrint('Product view increment failed: $error');
-    });
+    } finally {
+      _viewsInFlight.remove(key);
+    }
   }
 
   Widget _buildProductViews() {
