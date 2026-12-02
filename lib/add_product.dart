@@ -61,7 +61,7 @@ class _AddProductPageState extends State<AddProductPage> {
   List<XFile> selectedImages = [];
   XFile? selectedVideo;
   final ImagePicker _picker = ImagePicker();
-  final formatter = NumberFormat('#,###');
+  final formatter = NumberFormat('#,##0', 'en_US');
   final UploadController uploadController = Get.put(UploadController());
   VideoPlayerController? _videoPreviewController;
   bool _isVideoPreviewReady = false;
