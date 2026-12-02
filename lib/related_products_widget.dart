@@ -177,7 +177,9 @@ class _RelatedProductsWidgetState extends State<RelatedProductsWidget> {
 
 
                 final String name = item['product_name'] ?? appText(context, km: 'គ្មានឈ្មោះ', en: 'Unnamed product');
-                final String price = (item['price'] ?? '0').toString();
+                final rawPrice = (item['price'] ?? '0').toString();
+                final parsedPrice = num.tryParse(rawPrice.replaceAll(',', '').trim());
+                final String price = parsedPrice == null ? rawPrice : NumberFormat('#,##0.########', 'en_US').format(parsedPrice);
                 final String location = (item['location'] ?? appText(context, km: 'ភ្នំពេញ', en: 'Phnom Penh')).toString();
                 final dynamic timestamp = item['created_at'];
                 final bool isLocked =
@@ -365,7 +367,7 @@ class _RelatedProductsWidgetState extends State<RelatedProductsWidget> {
                                 MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    "$price ៛",
+                                    "$price ${item['currency'] ?? '៛'}",
                                     style: const TextStyle(
                                       color: Colors.red,
                                       fontWeight: FontWeight.bold,
