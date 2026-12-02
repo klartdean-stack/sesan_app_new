@@ -2150,7 +2150,9 @@ class _ProductGridViewState extends State<ProductGridView>
             appText(context, km: 'គ្មានឈ្មោះ', en: 'Unnamed product'))
         : (data['product_name'] ??
             appText(context, km: 'គ្មានឈ្មោះ', en: 'Unnamed product'));
-    final String price = (data['price'] ?? '0').toString();
+    final rawPrice = (data['price'] ?? '0').toString();
+    final parsedPrice = num.tryParse(rawPrice.replaceAll(',', '').trim());
+    final String price = parsedPrice == null ? rawPrice : NumberFormat('#,##0.########', 'en_US').format(parsedPrice);
     final String location = (data['location'] ?? 'ភ្នំពេញ').toString();
     final dynamic timestamp =
         data['created_at'] ?? data['savedAt'] ?? data['createdAt'];
