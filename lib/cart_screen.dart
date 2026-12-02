@@ -10,6 +10,7 @@ import 'receipt_screen.dart';
 import 'package:intl/intl.dart';
 import 'order_tracking_screen.dart';
 import 'marketplace_analytics_service.dart';
+import 'localized_text.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -122,7 +123,7 @@ class _CartScreenState extends State<CartScreen>
         backgroundColor: const Color(0xFFF5F5F7),
         appBar: AppBar(
           title: Text(
-            'កន្ត្រករបស់ខ្ញុំ'.tr,
+            _t('កន្ត្រករបស់ខ្ញុំ', 'My cart'),
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               color: Colors.white,
@@ -164,7 +165,7 @@ class _CartScreenState extends State<CartScreen>
                       child: CircularProgressIndicator(color: Colors.green),
                     )
                   : _currentUserId == null
-                  ? Center(child: Text('មិនអាចទាញព័ត៌មានអ្នកប្រើបាន'.tr))
+                  ? Center(child: Text(_t('មិនអាចទាញព័ត៌មានអ្នកប្រើបាន', 'Could not load user information')))
                   : StreamBuilder<QuerySnapshot>(
                       stream: FirebaseFirestore.instance
                           .collection('carts')
@@ -250,7 +251,7 @@ class _CartScreenState extends State<CartScreen>
     final stockUnit =
         ['item', 'items', 'item(s)'].contains(rawUnit.toLowerCase())
         ? ''
-        : rawUnit;
+        : localizedStockUnit(context, rawUnit);
     final int maxQty = tracksStock ? stockQuantity.clamp(1, 999).toInt() : 999;
     int qty = _getQuantity(item);
     if (qty < 1) qty = 1;
@@ -337,8 +338,8 @@ class _CartScreenState extends State<CartScreen>
                 if (tracksStock)
                   Text(
                     stockQuantity <= 0
-                        ? 'អស់ពីស្តុក'.tr
-                        : '${'នៅសល់'.tr}: $stockQuantity${stockUnit.isEmpty ? '' : ' $stockUnit'}',
+                        ? _t('អស់ពីស្តុក', 'Out of stock')
+                        : '${_t('នៅសល់', 'Remaining')}: $stockQuantity${stockUnit.isEmpty ? '' : ' $stockUnit'}',
                     style: TextStyle(
                       fontSize: 11,
                       color: stockQuantity <= 0 ? Colors.red : Colors.green,
@@ -540,7 +541,7 @@ class _CartScreenState extends State<CartScreen>
               )
             : FittedBox(
                 child: Text(
-                  '${'បន្តទៅការទូទាត់'.tr} (${currencyFormat.format(total)} ៛)',
+                  '${_t('បន្តទៅការទូទាត់', 'Proceed to checkout')} (${currencyFormat.format(total)} ៛)',
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -553,6 +554,6 @@ class _CartScreenState extends State<CartScreen>
   );
 
   Widget _buildEmptyCart() =>
-      Center(child: Text('មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ'.tr));
+      Center(child: Text(_t('មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ', 'Your cart is empty')));
   Widget _buildOrderTracking() => const SizedBox();
 }
