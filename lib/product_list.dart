@@ -2643,7 +2643,7 @@ class _ProductGridViewState extends State<ProductGridView>
     } catch (e) {
       setState(() => data['is_locked'] = currentStatus);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("ការតភ្ជាប់មានបញ្ហា! សូមព្យាយាមម្តងទៀត")),
+        SnackBar(content: Text(appText(context, km: "ការតភ្ជាប់មានបញ្ហា! សូមព្យាយាមម្តងទៀត", en: "Connection error. Please try again."))),
       );
     }
   }
@@ -2732,12 +2732,12 @@ class _ProductGridViewState extends State<ProductGridView>
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("លុបទំនិញ"),
-        content: const Text("តើបងពិតជាចង់លុបទំនិញនេះមែនទេ?"),
+        title: Text(appText(context, km: "លុបទំនិញ", en: "Delete product")),
+        content: Text(appText(context, km: "តើបងពិតជាចង់លុបទំនិញនេះមែនទេ?", en: "Are you sure you want to delete this product?")),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("ទេ"),
+            child: Text(appText(context, km: "ទេ", en: "No")),
           ),
           TextButton(
             onPressed: () async {
@@ -2754,9 +2754,9 @@ class _ProductGridViewState extends State<ProductGridView>
               Navigator.pop(context);
               ScaffoldMessenger.of(
                 context,
-              ).showSnackBar(const SnackBar(content: Text("លុបទំនិញជោគជ័យ!")));
+              ).showSnackBar(SnackBar(content: Text(appText(context, km: "លុបទំនិញជោគជ័យ!", en: "Product deleted successfully!"))));
             },
-            child: const Text("លុប", style: TextStyle(color: Colors.red)),
+            child: Text(appText(context, km: "លុប", en: "Delete"), style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -2898,7 +2898,7 @@ class _ProductGridViewState extends State<ProductGridView>
 
   // ── FORMAT TIME AGO (នៅក្នុង class ឥឡូវ) ─────────────────
   String _formatTimeAgo(dynamic timestamp) {
-    if (timestamp == null) return "មុននេះបន្តិច";
+    if (timestamp == null) return appText(context, km: 'មុននេះបន្តិច', en: 'Just now');
 
     DateTime date;
     if (timestamp is Timestamp) {
@@ -2906,12 +2906,12 @@ class _ProductGridViewState extends State<ProductGridView>
     } else if (timestamp is DateTime) {
       date = timestamp;
     } else {
-      return "មុននេះបន្តិច";
+      return appText(context, km: 'មុននេះបន្តិច', en: 'Just now');
     }
 
     final Duration diff = DateTime.now().difference(date);
 
-    if (diff.inMinutes < 1) return "មុននេះបន្តិច";
+    if (diff.inMinutes < 1) return appText(context, km: 'មុននេះបន្តិច', en: 'Just now');
     if (diff.inMinutes < 60) return appText(context, km: "${diff.inMinutes} នាទីមុន", en: "${diff.inMinutes} minutes ago");
     if (diff.inHours < 24) return appText(context, km: "${diff.inHours} ម៉ោងមុន", en: "${diff.inHours} hours ago");
     if (diff.inDays < 7) return appText(context, km: "${diff.inDays} ថ្ងៃមុន", en: "${diff.inDays} days ago");
