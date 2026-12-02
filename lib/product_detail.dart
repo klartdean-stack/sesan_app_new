@@ -90,9 +90,45 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
 
+  Stream<DocumentSnapshot<Map<String, dynamic>>>? _productViewsStream;
+
+  void _initializeProductViews() {
+    final id = (widget.product['id'] ?? '').toString().trim();
+    if (id.isEmpty) return;
+    final ref = FirebaseFirestore.instance.collection('products').doc(id);
+    _productViewsStream = ref.snapshots();
+    ref.update({'view_count': FieldValue.increment(1)}).catchError((Object error) {
+      debugPrint('Product view increment failed: $error');
+    });
+  }
+
+  Widget _buildProductViews() {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: _productViewsStream,
+      builder: (context, snapshot) {
+        final raw = snapshot.data?.data()?['view_count'] ??
+            widget.product['view_count'] ?? 0;
+        final count = (num.tryParse(raw.toString()) ?? 0).toInt();
+        final formatted = NumberFormat('#,##0', 'en_US').format(count);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.visibility_outlined, size: 16, color: Colors.grey),
+            const SizedBox(width: 5),
+            Text(
+              _t('មើល $formatted ដង', '$formatted views'),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
+    _initializeProductViews();
     _loadUid();
     _initVideo();
 
@@ -1786,6 +1822,10 @@ Product ID៖ $productId
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+
+                              const SizedBox(height: 6),
+                              _buildProductViews(),
+                              const SizedBox(height: 6),
 
                               // Translate/AI controls live with the description below on mobile.
 
