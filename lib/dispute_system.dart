@@ -20,6 +20,19 @@ class _DisputeSystemState extends State<DisputeSystem> {
   late TextEditingController _addressController;
   final TextEditingController _descriptionController = TextEditingController();
 
+  String _t(String km, String en) => Localizations.localeOf(context).languageCode == 'en' ? en : km;
+  String _reasonLabel(String reason) {
+    const labels = <String, String>{
+      'អីវ៉ាន់ខូច/បែកបាក់': 'Damaged or broken item',
+      'អីវ៉ាន់មិនដូចក្នុងរូបថត': 'Item differs from photos',
+      'អ្នកលក់ផ្ញើខុសមុខទំនិញ': 'Wrong item sent',
+      'មិនបានទទួលអីវ៉ាន់ (លើស 3 ថ្ងៃ)': 'Item not received (over 3 days)',
+      'អ្នកលក់អាកប្បកិរិយាមិនសមរម្យ': 'Inappropriate seller behavior',
+      'ផ្សេងៗ...': 'Other...',
+    };
+    return _t(reason, labels[reason] ?? reason);
+  }
+
   String? _selectedReason;
   File? _screenshotFile;
   bool _isUploading = false;
@@ -54,11 +67,11 @@ class _DisputeSystemState extends State<DisputeSystem> {
     if (_selectedReason == null ||
         _phoneController.text.isEmpty ||
         _addressController.text.isEmpty) {
-      _showSnackBar("សូមបំពេញ មូលហេតុ លេខទូរស័ព្ទ និងអាសយដ្ឋានឱ្យគ្រប់!");
+      _showSnackBar(_t("សូមបំពេញ មូលហេតុ លេខទូរស័ព្ទ និងអាសយដ្ឋានឱ្យគ្រប់!", "Please provide a reason, phone number and address!"));
       return;
     }
     if (_screenshotFile == null) {
-      _showSnackBar("សូមភ្ជាប់រូបភាពភស្តុតាង!");
+      _showSnackBar(_t("សូមភ្ជាប់រូបភាពភស្តុតាង!", "Please attach an evidence photo!"));
       return;
     }
 
@@ -109,7 +122,7 @@ class _DisputeSystemState extends State<DisputeSystem> {
       _showSuccessDialog();
     } catch (e) {
       setState(() => _isUploading = false);
-      _showSnackBar("កំហុស៖ $e");
+      _showSnackBar(_t("កំហុស៖ $e", "Error: $e"));
     }
   }
 
@@ -118,7 +131,7 @@ class _DisputeSystemState extends State<DisputeSystem> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("ដាក់បណ្ដឹង", style: TextStyle(color: Colors.white)),
+        title: Text(_t("ដាក់បណ្ដឹង", "File a complaint"), style: TextStyle(color: Colors.white)),
         backgroundColor: Colors.red[800],
       ),
       body: SingleChildScrollView(
@@ -157,8 +170,8 @@ class _DisputeSystemState extends State<DisputeSystem> {
             ), // បើអត់រូប ឱ្យចេញរូបថង់ដដែល
           ),
         ),
-        title: Text(widget.orderData['product_name'] ?? "ទំនិញមិនស្គាល់"),
-        subtitle: Text("លេខបុង៖ ${widget.orderData['order_id'] ?? 'N/A'}"),
+        title: Text(widget.orderData['product_name'] ?? _t("ទំនិញមិនស្គាល់", "Unknown product")),
+        subtitle: Text(_t("លេខបុង៖ ${widget.orderData['order_id'] ?? 'N/A'}", "Order ID: ${widget.orderData['order_id'] ?? 'N/A'}")),
       ),
     );
   }
@@ -167,31 +180,31 @@ class _DisputeSystemState extends State<DisputeSystem> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "១. មូលហេតុបណ្ដឹង",
+        Text(
+          _t("១. មូលហេតុបណ្ដឹង", "1. Complaint reason"),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         DropdownButtonFormField<String>(
           value: _selectedReason,
-          hint: const Text("រើសមូលហេតុ..."),
+          hint: Text(_t("រើសមូលហេតុ...", "Select a reason...")),
           decoration: const InputDecoration(border: OutlineInputBorder()),
           items: _reasons
-              .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+              .map((r) => DropdownMenuItem(value: r, child: Text(_reasonLabel(r))))
               .toList(),
           onChanged: (v) => setState(() => _selectedReason = v),
         ),
         const SizedBox(height: 15),
-        const Text(
-          "២. ព័ត៌មានទំនាក់ទំនងរបស់អ្នក",
+        Text(
+          _t("២. ព័ត៌មានទំនាក់ទំនងរបស់អ្នក", "2. Your contact information"),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: _phoneController,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            labelText: "លេខទូរស័ព្ទ",
+          decoration: InputDecoration(
+            labelText: _t("លេខទូរស័ព្ទ", "Phone number"),
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.phone),
           ),
@@ -199,15 +212,15 @@ class _DisputeSystemState extends State<DisputeSystem> {
         const SizedBox(height: 10),
         TextField(
           controller: _addressController,
-          decoration: const InputDecoration(
-            labelText: "អាសយដ្ឋាន",
+          decoration: InputDecoration(
+            labelText: _t("អាសយដ្ឋាន", "Address"),
             border: OutlineInputBorder(),
             prefixIcon: Icon(Icons.location_on),
           ),
         ),
         const SizedBox(height: 20),
-        const Text(
-          "៣. រូបភាពភស្តុតាង",
+        Text(
+          _t("៣. រូបភាពភស្តុតាង", "3. Evidence photo"),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -241,8 +254,8 @@ class _DisputeSystemState extends State<DisputeSystem> {
       ),
       child: Column(
         children: [
-          const Text(
-            "⚠️ ការផ្ដល់ភស្តុតាងមិនពិត ឬមានចេតនាបន្លំក្នុងប្រព័ន្ធបណ្ដឹង ជាអំពើល្មើសនឹងគោលការណ៍កម្មវិធី ហើយនឹងត្រូវប្រឈមមុខនឹងការផ្ដាច់អាជ្ញាប័ណ្ណប្រើប្រាស់ (បិទគណនី) ជាអចិន្ត្រៃយ៍។",
+          Text(
+            _t("⚠️ ការផ្ដល់ភស្តុតាងមិនពិត ឬមានចេតនាបន្លំក្នុងប្រព័ន្ធបណ្ដឹង ជាអំពើល្មើសនឹងគោលការណ៍កម្មវិធី ហើយនឹងត្រូវប្រឈមមុខនឹងការផ្ដាច់អាជ្ញាប័ណ្ណប្រើប្រាស់ (បិទគណនី) ជាអចិន្ត្រៃយ៍។", "⚠️ Providing false evidence or deliberately abusing the complaint system violates app policy and may result in permanent account termination."),
             style: TextStyle(fontSize: 12, color: Colors.red),
           ),
           Row(
@@ -265,15 +278,15 @@ class _DisputeSystemState extends State<DisputeSystem> {
                         fontFamily: 'Siemreap',
                       ),
                       children: [
-                        const TextSpan(
+                        TextSpan(
                           text:
-                              "ខ្ញុំសូមបញ្ជាក់ថាព័ត៌មានខាងក្រោមត្រឹមត្រូវ និងយល់ព្រមតាម ",
+                              _t("ខ្ញុំសូមបញ្ជាក់ថាព័ត៌មានខាងក្រោមត្រឹមត្រូវ និងយល់ព្រមតាម ", "I confirm that the information below is accurate and agree to the "),
                         ),
                         WidgetSpan(
                           child: InkWell(
                             onTap: () => _showPolicyDialog(context),
-                            child: const Text(
-                              "គោលការណ៍ដោះស្រាយវិវាទ",
+                            child: Text(
+                              _t("គោលការណ៍ដោះស្រាយវិវាទ", "Dispute resolution policy"),
                               style: TextStyle(
                                 color: Colors.blue,
                                 fontWeight: FontWeight.bold,
@@ -305,8 +318,8 @@ class _DisputeSystemState extends State<DisputeSystem> {
         onPressed: (_isAccepted && !_isUploading) ? _submitComplaint : null,
         child: _isUploading
             ? const CircularProgressIndicator(color: Colors.white)
-            : const Text(
-                "បញ្ជូនបណ្ដឹង",
+            : Text(
+                _t("បញ្ជូនបណ្ដឹង", "Submit complaint"),
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -324,8 +337,8 @@ class _DisputeSystemState extends State<DisputeSystem> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("ជោគជ័យ"),
-        content: const Text("ផ្ញើបណ្ដឹងរួចរាល់!"),
+        title: Text(_t("ជោគជ័យ", "Success")),
+        content: Text(_t("ផ្ញើបណ្ដឹងរួចរាល់!", "Complaint submitted successfully!")),
         actions: [
           TextButton(
             onPressed: () {
@@ -334,7 +347,7 @@ class _DisputeSystemState extends State<DisputeSystem> {
                 context,
               ); // ថយក្រោយទៅកាន់ Screen មុន (Order History)
             },
-            child: const Text("យល់ព្រម"),
+            child: Text(_t("យល់ព្រម", "OK")),
           ),
         ],
       ),
