@@ -22,6 +22,7 @@ import 'package:video_compress/video_compress.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:video_player/video_player.dart';
 import 'category_localization.dart';
+import 'localized_text.dart';
 
 class AddProductPage extends StatefulWidget {
   final String? productId;
@@ -244,7 +245,7 @@ class _AddProductPageState extends State<AddProductPage> {
           selectedSubSubCategory = null;
         }
         if (suggestedStockUnit.isNotEmpty)
-          stockUnitController.text = suggestedStockUnit;
+          stockUnitController.text = localizedStockUnit(context, suggestedStockUnit);
       });
       final remainingCredits = int.tryParse(
         (data['remainingCredits'] ?? '').toString(),
@@ -1293,7 +1294,7 @@ class _AddProductPageState extends State<AddProductPage> {
                     'stock_quantity': int.parse(
                       stockQuantityController.text.trim(),
                     ),
-                    'stock_unit': stockUnitController.text.trim(),
+                    'stock_unit': canonicalStockUnit(stockUnitController.text),
                     'sold_quantity': 0,
                     'is_available':
                         int.parse(stockQuantityController.text.trim()) > 0,
@@ -1438,40 +1439,12 @@ class _AddProductPageState extends State<AddProductPage> {
     }
   }
 
-  String _stockUnitLabel(String unit) {
-    const labels = <String, String>{
-      'ដុំ': 'Pieces',
-      'គ្រឿង': 'Units',
-      'ដើម': 'Stems',
-      'គ្រាប់': 'Pieces / seeds',
-      'គីឡូក្រាម': 'Kilograms',
-      'លីត្រ': 'Liters',
-      'កញ្ចប់': 'Packs',
-      'បាវ': 'Sacks',
-      'កេស': 'Boxes',
-      'ឡូ': 'Dozens',
-      'ឈុត': 'Sets',
-      'បាច់': 'Bunches',
-      'ក្បាល': 'Head',
-      'កូន': 'Young animals',
-      'គូ': 'Pairs',
-      'ហ្វូង': 'Herds',
-      'តោន': 'Tonnes',
-      'ខាំ': '100 g',
-      'ស្រះ': 'Ponds',
-      'អាង': 'Tanks',
-      'ដប': 'Bottles',
-      'ប៊ីដុង': 'Canisters',
-      'កាន': 'Jerry cans',
-      'ម៉ាស៊ីន': 'Machines',
-      'ទូកុងតឺន័រ': 'Containers',
-      'ម៉ែត្រ': 'Meters',
-      'លើក': 'Sessions',
-      'ថ្ងៃ': 'Days',
-      'ម៉ោង': 'Hours',
-      'គម្រោង': 'Projects',
-    };
-    return _t(unit, labels[unit] ?? unit);
+  String _stockUnitLabel(String unit) => localizedStockUnit(context, unit);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    stockUnitController.text = localizedStockUnit(context, stockUnitController.text);
   }
 
   Widget _buildStockUnitField() {
@@ -1485,7 +1458,7 @@ class _AddProductPageState extends State<AddProductPage> {
         suffixIcon: PopupMenuButton<String>(
           tooltip: _t('ជ្រើសរើសឯកតា', 'Choose unit'),
           icon: const Icon(Icons.arrow_drop_down),
-          onSelected: (unit) => setState(() => stockUnitController.text = unit),
+          onSelected: (unit) => setState(() => stockUnitController.text = _stockUnitLabel(unit)),
           itemBuilder: (context) => units
               .map(
                 (unit) => PopupMenuItem<String>(
