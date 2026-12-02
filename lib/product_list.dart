@@ -2912,9 +2912,9 @@ class _ProductGridViewState extends State<ProductGridView>
     final Duration diff = DateTime.now().difference(date);
 
     if (diff.inMinutes < 1) return "មុននេះបន្តិច";
-    if (diff.inMinutes < 60) return "${diff.inMinutes} នាទីមុន";
-    if (diff.inHours < 24) return "${diff.inHours} ម៉ោងមុន";
-    if (diff.inDays < 7) return "${diff.inDays} ថ្ងៃមុន";
+    if (diff.inMinutes < 60) return appText(context, km: "${diff.inMinutes} នាទីមុន", en: "${diff.inMinutes} minutes ago");
+    if (diff.inHours < 24) return appText(context, km: "${diff.inHours} ម៉ោងមុន", en: "${diff.inHours} hours ago");
+    if (diff.inDays < 7) return appText(context, km: "${diff.inDays} ថ្ងៃមុន", en: "${diff.inDays} days ago");
     return "${date.day}/${date.month}/${date.year}";
   }
 
