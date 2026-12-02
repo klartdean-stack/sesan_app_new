@@ -281,7 +281,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final productId = (widget.product['id'] ?? '').toString();
     final name = (widget.product['product_name'] ?? '').toString();
     final description = (widget.product['description'] ?? '').toString();
-    final price = (widget.product['price'] ?? '').toString();
+    final rawPrice = (widget.product['price'] ?? '').toString();
+    final parsedPrice = num.tryParse(rawPrice.replaceAll(',', '').trim());
+    final price = parsedPrice == null ? rawPrice : NumberFormat('#,##0.########', 'en_US').format(parsedPrice);
     final currency = (widget.product['currency'] ?? '៛').toString();
     final category = (widget.product['category'] ?? '').toString();
     final seller = (widget.product['seller_name'] ??
@@ -1696,7 +1698,7 @@ Product ID៖ $productId
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                "${widget.product['price'] ?? '0'} ${widget.product['currency'] ?? '៛'}",
+                                "${_formattedDisplayPrice(widget.product['price'])} ${widget.product['currency'] ?? '៛'}",
                                 style: const TextStyle(
                                   fontSize: 28,
                                   color: Colors.red,
@@ -3037,4 +3039,10 @@ Product ID៖ $productId
       return false;
     }
   }
+}
+
+String _formattedDisplayPrice(dynamic value) {
+  final raw = (value ?? '0').toString();
+  final parsed = num.tryParse(raw.replaceAll(',', '').trim());
+  return parsed == null ? raw : NumberFormat('#,##0.########', 'en_US').format(parsed);
 }
