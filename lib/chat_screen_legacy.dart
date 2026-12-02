@@ -3029,7 +3029,7 @@ class _ChatScreenState extends State<ChatScreen> {
           final String actionType = invoiceData['type'];
 
           if (actionType == 'save' || actionType == 'screenshot') {
-            String sellerName = 'អ្នកលក់';
+            String sellerName = appText(context, km: 'អ្នកលក់', en: 'Seller');
             String sellerPhone = '';
             String sellerSesanId = '';
             String sellerLocation = '';
@@ -3046,7 +3046,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
                 if (userDoc.exists) {
                   final data = userDoc.data()!;
-                  sellerName = data['name'] ?? 'អ្នកលក់';
+                  sellerName = data['name'] ?? appText(context, km: 'អ្នកលក់', en: 'Seller');
                   sellerPhone = data['phone'] ?? '';
                   sellerSesanId = data['sesan_id'] ?? '';
                 }
