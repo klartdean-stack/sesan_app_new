@@ -166,7 +166,7 @@ class _PreOrderDetailScreenState extends State<PreOrderDetailScreen> {
               final firstImg = images.isNotEmpty ? images[0].toString() : '';
               Share.share(
                 _t(
-                  'ត្រូវការទិញ: ${widget.data['product_name'] ?? ''}\nតម្លៃ: ${widget.data['price'] ?? '0'} ៛\nមើលរូបភាព: $firstImg',
+                  _t('ត្រូវការទិញ: ${widget.data['product_name'] ?? ''}\nតម្លៃ: ${widget.data['price'] ?? '0'} ៛\nមើលរូបភាព: $firstImg', 'Wanted: ${widget.data['product_name'] ?? ''}\nPrice: ${widget.data['price'] ?? '0'} ៛\nView image: $firstImg'),
                   'Pre-order: ${widget.data['product_name'] ?? ''}\nPrice: ${widget.data['price'] ?? '0'} KHR\nView image: $firstImg',
                 ),
               );
