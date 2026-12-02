@@ -285,7 +285,7 @@ class _WantedDetailScreenState extends State<WantedDetailScreen> {
               String firstImg = images.isNotEmpty ? images[0] : "";
               Share.share(
                 _t(
-                  "ត្រូវការទិញ: ${d['productName']}\nតម្លៃ: ${d['price']} ${d['currency']}\nមើលរូបភាព: $firstImg",
+                  _t("ត្រូវការទិញ: ${d['productName']}\nតម្លៃ: ${d['price']} ${d['currency']}\nមើលរូបភាព: $firstImg", "Wanted: ${d['productName']}\nPrice: ${d['price']} ${d['currency']}\nView image: $firstImg"),
                   "Wanted: ${d['productName']}\nPrice: ${d['price']} ${d['currency']}\nView image: $firstImg",
                 ),
               );
