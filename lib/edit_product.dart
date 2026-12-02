@@ -67,6 +67,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     selectedLat=d['lat'] is num?(d['lat'] as num).toDouble():null; selectedLng=d['lng'] is num?(d['lng'] as num).toDouble():null;
     if(d['image_urls']!=null) _existingImageUrls=List<String>.from(d['image_urls']); else if(d['image_url']!=null) _existingImageUrls=[d['image_url'].toString()];
   }
+  @override void didChangeDependencies(){super.didChangeDependencies();_stockUnitController.text=localizedStockUnit(context,_stockUnitController.text);}
   @override void dispose(){for(final c in [_nameController,_priceController,_stockQuantityController,_stockUnitController,_descController,_phoneController,_locationController]){c.dispose();}super.dispose();}
   Future<void> _checkOwnership() async { final id=widget.currentUserId??await UserService.getUserId(); final owner=widget.isWanted?widget.productData['userId']:widget.productData['seller_id']; if(mounted)setState(()=>_isOwner=id!=null&&owner!=null&&id==owner); }
   Future<void> _pickImages() async { final xs=await _picker.pickMultiImage(imageQuality:50); if(xs.isNotEmpty&&mounted)setState(()=>_imageFiles.addAll(xs.map((x)=>File(x.path)))); }
@@ -76,7 +77,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
     if(!_formKey.currentState!.validate())return; setState(()=>_isLoading=true);
     try{final urls=List<String>.from(_existingImageUrls);for(final f in _imageFiles){final r=FirebaseStorage.instance.ref('products/images/${DateTime.now().microsecondsSinceEpoch}.jpg');await r.putFile(f);urls.add(await r.getDownloadURL());}
       final stock=_stockQuantityController.text.trim(); final n=int.tryParse(stock);
-      await FirebaseFirestore.instance.collection('products').doc(widget.productId).update({'product_name':_nameController.text.trim(),'price':_priceController.text.trim().replaceAll(',', ''),'description':_descController.text.trim(),'track_stock':stock.isNotEmpty,if(stock.isNotEmpty)'stock_quantity':n,if(stock.isNotEmpty)'stock_unit':_stockUnitController.text.trim(),if(stock.isNotEmpty)'is_available':(n??0)>0,'phone1':_phoneController.text.trim(),'location':_locationController.text.trim(),'lat':selectedLat,'lng':selectedLng,'image_urls':urls,'updatedAt':FieldValue.serverTimestamp(),'seller_id':widget.productData['seller_id']});
+      await FirebaseFirestore.instance.collection('products').doc(widget.productId).update({'product_name':_nameController.text.trim(),'price':_priceController.text.trim().replaceAll(',', ''),'description':_descController.text.trim(),'track_stock':stock.isNotEmpty,if(stock.isNotEmpty)'stock_quantity':n,if(stock.isNotEmpty)'stock_unit':canonicalStockUnit(_stockUnitController.text),if(stock.isNotEmpty)'is_available':(n??0)>0,'phone1':_phoneController.text.trim(),'location':_locationController.text.trim(),'lat':selectedLat,'lng':selectedLng,'image_urls':urls,'updatedAt':FieldValue.serverTimestamp(),'seller_id':widget.productData['seller_id']});
       if(mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(appText(context,km:'✅ កែប្រែបានសម្រេច!',en:'✅ Product updated successfully!')),backgroundColor:Colors.green));Navigator.pop(context);}
     }catch(e){debugPrint('Update Error: $e');}finally{if(mounted)setState(()=>_isLoading=false);}
   }
