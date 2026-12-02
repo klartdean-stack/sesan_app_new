@@ -523,7 +523,7 @@ Product ID៖ $productId
       final image = await _screenshotController.captureFromWidget(
         _buildWatermarkImage(
           images[0], // រូបភាពទី១
-          widget.product['seller_name'] ?? 'អាជីវករ​ សេសាន', // ឈ្មោះអ្នកលក់
+          widget.product['seller_name'] ?? _t('អាជីវករ សេសាន', 'Sesan Seller'), // ឈ្មោះអ្នកលក់
           widget.product['phone1'] ?? '088XXXXXXX', // លេខទូរស័ព្ទ
           widget.product['id'] ?? '', // ID ផលិតផល
         ),
@@ -1421,7 +1421,7 @@ Product ID៖ $productId
     final stockUnit =
         const {'item', 'items', 'item(s)'}.contains(rawStockUnit.toLowerCase())
             ? ''
-            : rawStockUnit;
+            : _localizedDetailStockUnit(rawStockUnit, Localizations.localeOf(context).languageCode == 'en');
     final bool isOutOfStock = tracksStock && stockQuantity <= 0;
     final bool isAddToCartDisabled = widget.product['is_locked'] == true ||
         widget.product['shop_closed'] == true ||
@@ -2016,7 +2016,7 @@ Product ID៖ $productId
                                                   'ពិន្ទុរបស់អ្នក៖ ${myRating.toStringAsFixed(1)}',
                                                   'Your rating: ${myRating.toStringAsFixed(1)}',
                                                 )
-                                              : 'ចុចផ្កាយដើម្បីផ្ដល់ពិន្ទុ',
+                                              : _t('ចុចផ្កាយដើម្បីផ្ដល់ពិន្ទុ', 'Tap the stars to rate'),
                                           style: TextStyle(
                                             fontSize: 11,
                                             color: myRating > 0
@@ -3045,4 +3045,47 @@ String _formattedDisplayPrice(dynamic value) {
   final raw = (value ?? '0').toString();
   final parsed = num.tryParse(raw.replaceAll(',', '').trim());
   return parsed == null ? raw : NumberFormat('#,##0.########', 'en_US').format(parsed);
+}
+
+String _localizedDetailStockUnit(String raw, bool english) {
+  const units = <String, String>{
+    'ដើម': 'stem',
+    'គ្រាប់': 'seed',
+    'គីឡូក្រាម': 'kg',
+    'បាច់': 'bunch',
+    'កញ្ចប់': 'pack',
+    'បាវ': 'sack',
+    'ក្បាល': 'head',
+    'កូន': 'young animal',
+    'គូ': 'pair',
+    'ហ្វូង': 'herd',
+    'តោន': 'tonne',
+    'កេស': 'box',
+    'ខាំ': 'cage',
+    'ស្រះ': 'pond',
+    'អាង': 'tank',
+    'លីត្រ': 'liter',
+    'ដប': 'bottle',
+    'ប៊ីដុង': 'canister',
+    'កាន': 'jerrycan',
+    'គ្រឿង': 'unit',
+    'ឈុត': 'set',
+    'ម៉ាស៊ីន': 'machine',
+    'ដុំ': 'piece',
+    'ទូកុងតឺន័រ': 'container',
+    'ឡូ': 'dozen',
+    'ម៉ែត្រ': 'meter',
+    'លើក': 'session',
+    'ថ្ងៃ': 'day',
+    'ម៉ោង': 'hour',
+    'គម្រោង': 'project',
+  };
+  final normalized = raw.trim().toLowerCase();
+  if (english) return units[raw] ?? raw;
+  const aliases = <String, String>{'kilogram': 'គីឡូក្រាម', 'kilograms': 'គីឡូក្រាម', 'kgs': 'គីឡូក្រាម', 'l': 'លីត្រ', 'litre': 'លីត្រ', 'pcs': 'ដុំ', 'pc': 'ដុំ', 'm': 'ម៉ែត្រ'};
+  if (aliases.containsKey(normalized)) return aliases[normalized]!;
+  for (final entry in units.entries) {
+    if (entry.value == normalized || '${entry.value}s' == normalized) return entry.key;
+  }
+  return raw;
 }
