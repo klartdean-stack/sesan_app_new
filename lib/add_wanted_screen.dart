@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -91,8 +92,30 @@ class _AddWantedScreenState extends State<AddWantedScreen> {
   Future<void> _loadUserId() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      String uid = prefs.getString('user_uid') ?? '';
-      if (mounted) setState(() => _userId = uid);
+      final user = FirebaseAuth.instance.currentUser;
+      final uid = user?.uid ?? prefs.getString('user_uid') ?? '';
+      if (!mounted || uid.isEmpty) return;
+      setState(() => _userId = uid);
+      final snapshot = await FirebaseFirestore.instance.collection('users').doc(uid).get();
+      final profile = snapshot.data() ?? <String, dynamic>{};
+      String firstText(List<String> keys) {
+        for (final key in keys) {
+          final value = profile[key];
+          if (value is String && value.trim().isNotEmpty) return value.trim();
+        }
+        return '';
+      }
+      final phone = firstText(['phone1', 'phone', 'seller_phone']);
+      final location = firstText(['location', 'address']);
+      if (!mounted) return;
+      setState(() {
+        if (_phoneController.text.trim().isEmpty) {
+          _phoneController.text = phone.isNotEmpty ? phone : (user?.phoneNumber ?? '');
+        }
+        if (_locationController.text.trim().isEmpty) {
+          _locationController.text = location;
+        }
+      });
     } catch (e) {
       debugPrint("Load User ID Error: $e");
     }
@@ -334,7 +357,7 @@ class _AddWantedScreenState extends State<AddWantedScreen> {
 
               // --- ការពិពណ៌នា ---
               Text(
-                appText(context, km: "រៀបរាប់បន្ថែម *", en: "Additional description *"),
+                appText(context, km: "រៀបរាប់បន្ថែម", en: "Additional description"),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 10),
