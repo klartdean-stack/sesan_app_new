@@ -73,14 +73,8 @@ class WantedRelatedProductsWidget extends StatelessWidget {
 
   // ✅ ចម្លង logic ទាំងស្រុងពី WantedGridView._buildWantedCard
   Widget _buildWantedCard(BuildContext context, Map<String, dynamic> data) {
-    // --- ១. Logic គណនាថ្ងៃផុតកំណត់ ---
-    final createdAt = (data['createdAt'] as Timestamp).toDate();
-    final expiryDate = createdAt.add(const Duration(days: 15));
-    final remaining = expiryDate.difference(DateTime.now());
-    final daysLeft = remaining.inDays;
-    final countdownText = daysLeft > 0
-        ? appText(context, km: "នៅសល់ $daysLeft ថ្ងៃ", en: "$daysLeft days left")
-        : appText(context, km: "ជិតផុតកំណត់", en: "Expiring soon");
+    final timestamp = data['createdAt'];
+    final createdAt = timestamp is Timestamp ? timestamp.toDate() : null;
 
     // ទាញរូប
     String imageUrl = '';
@@ -123,25 +117,6 @@ class WantedRelatedProductsWidget extends StatelessWidget {
                   ),
                 ),
                 ),
-              // Countdown badge
-              Positioned(
-                top: 5,
-                right: 5,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                  child: Text(
-                    countdownText,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                    ),
-                  ),
-                ),
-              ),
             ],
             ),
             ),
@@ -160,7 +135,7 @@ class WantedRelatedProductsWidget extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 2),
-                        Text(
+                        if (createdAt != null) Text(
                           "📅 ${createdAt.day}/${createdAt.month}/${createdAt.year}",
                           style: const TextStyle(fontSize: 10, color: Colors.grey),
                         ),
