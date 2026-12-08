@@ -512,12 +512,6 @@ class _PreOrderDetailScreenState extends State<PreOrderDetailScreen> {
 
   Widget _buildProductDetails() => Column(
     children: [
-      _row(
-        Icons.event_available,
-        _t('ថ្ងៃប្រមូលផល', 'Harvest date'),
-        _formatDate(widget.data['harvest_date']),
-      ),
-      const Divider(),
       _buildPhoneRow(),
       const Divider(),
       _row(
