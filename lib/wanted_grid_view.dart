@@ -12,13 +12,10 @@ class WantedGridView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 🎯 Filter យកតែផុសក្នុងរង្វង់ ១៥ ថ្ងៃ
-    DateTime fifteenDaysAgo = DateTime.now().subtract(const Duration(days: 15));
 
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('wanted_products')
-          .where('createdAt', isGreaterThanOrEqualTo: fifteenDaysAgo)
           .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
@@ -88,14 +85,8 @@ class WantedGridView extends StatelessWidget {
   }
 
   Widget _buildWantedCard(BuildContext context, Map<String, dynamic> data) {
-    // --- Logic គណនាថ្ងៃផុតកំណត់ ---
-    DateTime createdAt = (data['createdAt'] as Timestamp).toDate();
-    DateTime expiryDate = createdAt.add(const Duration(days: 15));
-    Duration remaining = expiryDate.difference(DateTime.now());
-    int daysLeft = remaining.inDays;
-    String countdownText = daysLeft > 0
-        ? _t(context, "នៅសល់ $daysLeft ថ្ងៃ", "$daysLeft days left")
-        : _t(context, "ជិតផុតកំណត់", "Expiring soon");
+    final timestamp = data['createdAt'];
+    final createdAt = timestamp is Timestamp ? timestamp.toDate() : null;
 
     return InkWell(
       onTap: () {
@@ -134,27 +125,6 @@ class WantedGridView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Positioned(
-                    top: 5,
-                    right: 5,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Text(
-                        countdownText,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 10,
-                        ),
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
@@ -173,7 +143,7 @@ class WantedGridView extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  Text(
+                  if (createdAt != null) Text(
                     "📅 ${createdAt.day}/${createdAt.month}/${createdAt.year}",
                     style: const TextStyle(fontSize: 10, color: Colors.grey),
                   ),
