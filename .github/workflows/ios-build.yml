@@ -2,9 +2,15 @@ name: Build and Upload iOS IPA
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - ios-sync-android46
+    paths:
+      - '.github/workflows/ios-build.yml'
 
 jobs:
   build-ios:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Trigger iOS 1.1.6 build 71 App Store upload'
     runs-on: macos-15
     timeout-minutes: 120
 
