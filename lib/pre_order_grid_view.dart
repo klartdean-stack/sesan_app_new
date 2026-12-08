@@ -13,18 +13,6 @@ class PreOrderGridView extends StatelessWidget {
   // ✅ static final - បង្កើតតែម្តង
   static final formatter = NumberFormat('#,###');
 
-  bool isExpired(dynamic harvestDateData) {
-    if (harvestDateData == null) return false;
-
-    DateTime harvestDate;
-    if (harvestDateData is Timestamp) {
-      harvestDate = harvestDateData.toDate();
-    } else {
-      return false;
-    }
-
-    return DateTime.now().isAfter(harvestDate.add(const Duration(days: 1)));
-  }
 
   // ✅ Format តម្លៃដោយកាត់ .0
   String formatPrice(dynamic price) {
@@ -57,8 +45,6 @@ class PreOrderGridView extends StatelessWidget {
             // ✅ ត្រងតាមលក្ខខណ្ឌ៖ មិនផុតកំណត់ និងត្រូវតាម searchQuery
             var docs = snapshot.data!.docs.where((doc) {
               var data = doc.data() as Map<String, dynamic>;
-              // 1. មិនរាប់បញ្ចូលដែលផុតកំណត់
-              if (isExpired(data['harvest_date'])) return false;
               // 2. ✅ ត្រងតាម searchQuery (ឈ្មោះផលិតផល)
               if (searchQuery.isNotEmpty) {
                 final name = (data['product_name'] ?? '')
@@ -435,15 +421,6 @@ class PreOrderGridView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Spacer(),
-                      if (data['harvest_date'] != null)
-                        Text(
-                          _formatShortDate(data['harvest_date']),
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: Colors.grey[500],
-                          ),
-                        ),
                     ],
                   ),
                 ],
@@ -455,12 +432,6 @@ class PreOrderGridView extends StatelessWidget {
     );
   }
 
-  String _formatShortDate(dynamic dateData) {
-    if (dateData is Timestamp) {
-      return DateFormat('dd/MM').format(dateData.toDate());
-    }
-    return '';
-  }
 
   String _formatDate(dynamic dateData) {
     if (dateData is Timestamp) {
