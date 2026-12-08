@@ -416,7 +416,7 @@ class _EditWantedScreenState extends State<EditWantedScreen> {
                     const SizedBox(height: 15),
 
                     // --- ការពិពណ៌នា ---
-                    Text(appText(context, km: "រៀបរាប់បន្ថែម *", en: "Additional description *"), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(appText(context, km: "រៀបរាប់បន្ថែម", en: "Additional description"), style: const TextStyle(fontWeight: FontWeight.bold)),
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: _descriptionController,
@@ -426,7 +426,6 @@ class _EditWantedScreenState extends State<EditWantedScreen> {
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         contentPadding: const EdgeInsets.all(12),
                       ),
-                      validator: (v) => v!.isEmpty ? appText(context, km: "សូមបំពេញការរៀបរាប់", en: "Please enter a description") : null,
                     ),
                     const SizedBox(height: 30),
 
