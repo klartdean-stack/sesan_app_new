@@ -39,13 +39,6 @@ class PreOrderRelatedProductsWidget extends StatelessWidget {
 
 
   // ជំនួយ format កាលបរិច្ឆេទ (ខ្លី)
-  String _formatShortDate(dynamic date) {
-    if (date == null) return '';
-    if (date is Timestamp) {
-      return DateFormat('dd/MM').format(date.toDate());
-    }
-    return date.toString();
-  }
 
 
   @override
@@ -109,7 +102,6 @@ class PreOrderRelatedProductsWidget extends StatelessWidget {
                 final String price = formatPrice(item['price']);
                 final String unit = item['unit'] ?? appText(context, km: 'ឯកតា', en: 'unit');
                 final dynamic createdAt = item['created_at'];
-                final dynamic harvestDate = item['harvest_date'];
 
 
                 // ទាញយករូបភាព
@@ -266,20 +258,6 @@ class PreOrderRelatedProductsWidget extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  const Spacer(),
-                                  if (harvestDate != null)
-                                    Flexible(
-                                      // ✅ ប្រើ Flexible ជំនួស Text ធម្មតា
-                                      child: Text(
-                                        _formatShortDate(harvestDate),
-                                        style: TextStyle(
-                                          fontSize: 9, // ✅ បង្រួមពី 10 ទៅ 9
-                                          color: Colors.grey[500],
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
                                 ],
                               ),
                             ],
