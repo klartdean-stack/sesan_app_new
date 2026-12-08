@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-ios:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Trigger iOS 1.1.6 build 71 App Store upload'
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Trigger iOS 1.1.7 build 72 App Store upload'
     runs-on: macos-15
     timeout-minutes: 120
 
