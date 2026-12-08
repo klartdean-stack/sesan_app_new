@@ -384,14 +384,30 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 13,
                           ),
                           prefixIcon: const Icon(Icons.search, size: 20),
-                          suffixIconConstraints:
-                              const BoxConstraints.tightFor(
-                            width: 96,
+                          suffixIconConstraints: BoxConstraints.tightFor(
+                            width: _homeSearchController.text.isNotEmpty ? 132 : 96,
                             height: 48,
                           ),
                           suffixIcon: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              if (_homeSearchController.text.isNotEmpty)
+                                SizedBox(
+                                  width: 36,
+                                  height: 48,
+                                  child: IconButton(
+                                    tooltip: MaterialLocalizations.of(context)
+                                        .deleteButtonTooltip,
+                                    padding: EdgeInsets.zero,
+                                    icon: const Icon(Icons.close, size: 20),
+                                    onPressed: () {
+                                      setState(() {
+                                        _homeSearchController.clear();
+                                        _searchQuery = '';
+                                      });
+                                    },
+                                  ),
+                                ),
                               SizedBox(
                                 width: 48,
                                 height: 48,
