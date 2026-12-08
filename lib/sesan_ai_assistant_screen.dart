@@ -121,15 +121,9 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
     }
     if (user == null) return null;
 
-    try {
-      await user.getIdToken(true);
-      await user.reload();
-      if (FirebaseAuth.instance.currentUser == null) return null;
-    } catch (e) {
-      debugPrint('Sesan AI auth refresh failed: $e');
-      return null;
-    }
-
+    // Firebase Functions automatically attaches the cached Firebase Auth token
+    // and refreshes it only when needed. Do not force a network token refresh
+    // here, because a slow connection must not be reported as an expired login.
     return FirebaseFunctions.instanceFor(
       region: 'asia-southeast1',
     ).httpsCallable('askFarmAssistant');
@@ -237,6 +231,7 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
   }
 
   Future<void> _clearHistory() async {
+    if (_sending) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -257,7 +252,7 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || _sending || !mounted) return;
     setState(() => _loadingHistory = true);
     try {
       final callable = await _authenticatedAssistantCallable();
@@ -430,6 +425,7 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
     String? audioData,
     String? displayText,
   }) async {
+    if (_sending || _loadingHistory || !mounted) return;
     if (!_initialProductImageConsumed &&
         imageData == null &&
         widget.initialImageUrl.trim().isNotEmpty) {
@@ -442,14 +438,18 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
     final attachedImageBytes = _pendingImageBytes;
     if ((text.isEmpty && attachedImage == null && audioData == null) || _sending) return;
 
+    if (!mounted) return;
+    setState(() => _sending = true);
     final callable = await _authenticatedAssistantCallable();
+    if (!mounted) return;
     if (callable == null) {
       if (mounted) {
-        setState(() => _messages.add(_AssistantMessage(
-              text: _sessionExpiredMessage(),
-              isUser: false,
-              isError: true,
-            )));
+        setState(() {
+          _sending = false;
+          _messages.add(_AssistantMessage(
+            text: _sessionExpiredMessage(), isUser: false, isError: true,
+          ));
+        });
         _scrollToBottom();
       }
       return;
@@ -479,16 +479,50 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
       _pendingImageData = null;
     });
     _scrollToBottom();
+    int? streamIndex;
+    final streamedText = StringBuffer();
     try {
-      final result = await callable.call({
+      final input = <String, dynamic>{
         'message': text,
         'role': _role,
         'locale': _isEnglish ? 'en' : 'km',
         'history': history,
         if (attachedImage != null) 'image': attachedImage,
         if (audioData != null) 'audio': audioData,
-      });
-      final data = Map<String, dynamic>.from(result.data as Map);
+      };
+      Map<String, dynamic>? finalData;
+      if (!kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS)) {
+        await for (final event in callable.stream(input)) {
+          if (event is Chunk) {
+            final chunk = event.partialData;
+            if (chunk is! Map) continue;
+            final delta = (chunk['delta'] ?? '').toString();
+            if (delta.isEmpty) continue;
+            streamedText.write(delta);
+            if (!mounted) continue;
+            setState(() {
+              _revealingAnswer = true;
+              streamIndex ??= _messages.length;
+              final message = _AssistantMessage(
+                text: streamedText.toString(), isUser: false,
+              );
+              if (streamIndex == _messages.length) {
+                _messages.add(message);
+              } else {
+                _messages[streamIndex!] = message;
+              }
+            });
+            _scrollToBottom();
+          } else if (event is Result) {
+            finalData = Map<String, dynamic>.from(event.result.data as Map);
+          }
+        }
+      } else {
+        final result = await callable.call(input);
+        finalData = Map<String, dynamic>.from(result.data as Map);
+      }
+      if (finalData == null) throw StateError('Missing final answer');
+      final data = finalData;
       final answer = (data['answer'] ?? '').toString().trim();
       final messageId = (data['messageId'] ?? '').toString();
       final sources = ((data['sources'] as List?) ?? const [])
@@ -514,11 +548,17 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
           }
           _remainingCredits = remaining ?? _remainingCredits;
         });
-        await _revealAssistantAnswer(
-          answer: answer,
-          messageId: messageId,
-          sources: sources,
-        );
+        if (streamIndex != null) {
+          setState(() {
+            _messages[streamIndex!] = _AssistantMessage(
+              id: messageId, text: answer, isUser: false, sources: sources,
+            );
+          });
+        } else {
+          await _revealAssistantAnswer(
+            answer: answer, messageId: messageId, sources: sources,
+          );
+        }
       }
     } on FirebaseFunctionsException catch (error) {
       if (mounted) {
@@ -563,28 +603,6 @@ class _SesanAiAssistantScreenState extends State<SesanAiAssistantScreen> {
       _messages.add(const _AssistantMessage(text: '', isUser: false));
     });
     _scrollToBottom();
-
-    final pieces = RegExp(r'\S+\s*')
-        .allMatches(answer)
-        .map((m) => m.group(0) ?? '')
-        .where((piece) => piece.isNotEmpty)
-        .toList();
-    final buffer = StringBuffer();
-
-    for (var i = 0; i < pieces.length; i++) {
-      buffer.write(pieces[i]);
-      final shouldPaint = i == pieces.length - 1 || i % 2 == 1;
-      if (shouldPaint && mounted && messageIndex < _messages.length) {
-        setState(() {
-          _messages[messageIndex] = _AssistantMessage(
-            text: buffer.toString(),
-            isUser: false,
-          );
-        });
-        _scrollToBottom();
-        await Future<void>.delayed(const Duration(milliseconds: 32));
-      }
-    }
 
     if (!mounted || messageIndex >= _messages.length) return;
     setState(() {
